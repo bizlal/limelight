@@ -248,24 +248,29 @@ export default function NewRelease() {
     setSearchResults([]);
     setSelectedTrack(null); // reset previous selection
     try {
-      const response = await axios.get(
-        'https://shazam-api6.p.rapidapi.com/shazam/search_track/',
-        {
-          params: { query: searchQuery, limit: '10' },
-          headers: {
-            // Replace with your own RapidAPI credentials
-            'x-rapidapi-key':
-              '9391c1e74fmsh37008868797f7bap1aae4djsnf4d43714c835',
-            'x-rapidapi-host': 'shazam-api6.p.rapidapi.com',
-          },
-        }
+      const response = await fetch(
+        `/api/v1/music/search?q=${encodeURIComponent(
+          searchQuery
+        )}&type=songs`
       );
-      const { data } = response;
-      console.log('Shazam search results:', data);
-      setSearchResults(data?.result?.tracks?.hits || []);
+      if (!response.ok) throw new Error('Catalog search failed');
+      const payload = await response.json();
+      const tracks = Array.isArray(payload?.data?.tracks)
+        ? payload.data.tracks
+        : [];
+      setSearchResults(
+        tracks.map((track) => ({
+          heading: {
+            title: track.title,
+            subtitle: track.artist?.name || '',
+          },
+          images: { coverart: track.artworkUrl },
+          previewurl: track.audioUrl,
+        }))
+      );
     } catch (err) {
-      console.error('Shazam search error:', err);
-      alert('Error searching for track, see console.');
+      console.error('Catalog search error:', err);
+      alert('Music search is temporarily unavailable.');
     }
     setIsSearching(false);
   };

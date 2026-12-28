@@ -1,0 +1,9 @@
+# Frozen legacy modules retained for compatibility while the maintainable
+# Limelight slices under src/ replace them route by route.
+api-lib/db/
+page-components/
+
+# Generated output and vendor content.
+.next/
+coverage/
+node_modules/

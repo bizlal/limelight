@@ -33,16 +33,15 @@ const ERC20_ABI = [
   'function vestedBalanceOf(address) view returns (uint256)',
 ];
 
-// Or if you have a separate vesting contract, define that address + ABI here.
-const LMLT_CONTRACT = '0x041040e0A67150BCaf126456b52751017f1c368E';
-
-// Example providers
-const baseProvider = new ethers.providers.JsonRpcProvider(
-  'https://mainnet.base.org'
-);
-const ethProvider = new ethers.providers.JsonRpcProvider(
-  'https://84532.rpc.thirdweb.com/a34344b907a4dd3c2811807c82a1b4bd'
-);
+const LMLT_CONTRACT = process.env.NEXT_PUBLIC_PROTOCOL_LMLT_ADDRESS;
+const baseRpcUrl = process.env.NEXT_PUBLIC_BASE_RPC_URL;
+const ethereumRpcUrl = process.env.NEXT_PUBLIC_ETHEREUM_RPC_URL;
+const baseProvider = baseRpcUrl
+  ? new ethers.providers.JsonRpcProvider(baseRpcUrl)
+  : null;
+const ethProvider = ethereumRpcUrl
+  ? new ethers.providers.JsonRpcProvider(ethereumRpcUrl)
+  : null;
 
 // Helper for large-number formatting (“K”, “M”, “B”)
 function formatBalance(balance) {
@@ -59,7 +58,7 @@ export function Balances({ address }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!address) return;
+    if (!address || !ethProvider || !baseProvider || !LMLT_CONTRACT) return;
 
     let isMounted = true;
     (async () => {
@@ -136,7 +135,7 @@ export function Balances({ address }) {
 
           {/* 3) LMLT Balance */}
           <div className={styles.chainRow}>
-            <span className={styles.chainLabel}>LMLT (Base)</span>
+            <span className={styles.chainLabel}>LMLT (Base Sepolia)</span>
             <span className={styles.chainBalance}>
               {lmltBalance !== null
                 ? `${formatBalance(lmltBalance)} LMLT`
